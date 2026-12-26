@@ -20,10 +20,20 @@
 #include "base/kernel/Entry.h"
 #include "base/kernel/Process.h"
 
-extern "C"{
+#include <csignal>
+#include <getopt.h>
+
+
+extern "C" {
+
 int start_engine(int argc, char **argv)
 {
     using namespace xmrig;
+
+    // getopt remembers its position, so without this a second start in the same process ignores
+    // its arguments (including -c) and falls back to the config.json inside the app.
+    optind   = 1;
+    optreset = 1;
 
     Process process(argc, argv);
     const Entry::Id entry = Entry::get(process);
@@ -35,4 +45,11 @@ int start_engine(int argc, char **argv)
 
     return app.exec();
 }
+
+
+void stop_engine()
+{
+    raise(SIGINT);
+}
+
 }

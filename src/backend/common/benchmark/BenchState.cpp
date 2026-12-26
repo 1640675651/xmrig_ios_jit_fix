@@ -132,6 +132,7 @@ void xmrig::BenchState::init(IBenchListener *listener, uint32_t size)
     assert(d_ptr == nullptr);
 
     d_ptr = new BenchStatePrivate(listener, size);
+    m_data = 0; // a stopped benchmark leaves its partial sum here
 }
 
 
