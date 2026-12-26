@@ -55,7 +55,7 @@ namespace xmrig {
 static bool isFileBackedCacheNeeded(size_t pending)
 {
 #   if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
-    constexpr size_t kMargin = 768U * 1024U * 1024U;
+    constexpr size_t kMargin = 384U * 1024U * 1024U;
 
     const size_t available = os_proc_available_memory();
     const bool needed      = available < pending + RxCache::maxSize() + kMargin;
