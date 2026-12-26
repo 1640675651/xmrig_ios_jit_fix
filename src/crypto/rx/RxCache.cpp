@@ -26,19 +26,55 @@
 
 
 #include "crypto/rx/RxCache.h"
+#include "base/io/log/Log.h"
+#include "base/io/log/Tags.h"
 #include "crypto/common/VirtualMemory.h"
 #include "crypto/randomx/randomx.h"
 
+
+#include <uv.h>
+
+
+#ifdef XMRIG_OS_APPLE
+#   include <TargetConditionals.h>
+#endif
+
+#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+#   include <os/proc.h>
+#endif
 
 
 static_assert(RANDOMX_FLAG_JIT == 8, "RANDOMX_FLAG_JIT flag mismatch");
 
 
-xmrig::RxCache::RxCache(bool hugePages, uint32_t nodeId)
+namespace xmrig {
+
+
+// iOS kills an app that uses too much memory. Memory backed by a file doesn't count, but iOS may write it to disk,
+// so use it only if the dataset (`pending`, allocated but not filled yet) and the cache leave too little room.
+static bool isFileBackedCacheNeeded(size_t pending)
 {
-    //m_memory = new VirtualMemory(maxSize(), hugePages, false, false, nodeId); // killed by jetsam on a 4gb device at madvise and mlock
-    //m_memory = new VirtualMemory(maxSize(), false, false, false, nodeId); // force use normal memory for rxcache, still killed when initializing dataset
-    m_memory = new VirtualMemory(maxSize(), false, false, false, nodeId, 64, true); // force use file-backed memory
+#   if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
+    constexpr size_t kMargin = 768U * 1024U * 1024U;
+
+    const size_t available = os_proc_available_memory();
+    const bool needed      = available < pending + RxCache::maxSize() + kMargin;
+
+    LOG_INFO("%s" WHITE_BOLD("cache in %s") BLACK_BOLD(" (%zu MB available to the app)"), Tags::randomx(), needed ? "a file" : "memory", available / 1048576);
+
+    return needed;
+#   else
+    return false;
+#   endif
+}
+
+
+} // namespace xmrig
+
+
+xmrig::RxCache::RxCache(bool hugePages, uint32_t nodeId, size_t pending)
+{
+    m_memory = new VirtualMemory(maxSize(), false, false, false, nodeId, 64, isFileBackedCacheNeeded(pending));
 
     create(m_memory->raw());
 }
