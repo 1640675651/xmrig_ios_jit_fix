@@ -368,6 +368,7 @@ bool xmrig::VirtualMemory::allocateFileBackedMemory() {
     }
 
     m_scratchpad = static_cast<uint8_t*>(addr);
+    m_flags.set(FLAG_FILE_BACKED, true);
     return true;
 }
 

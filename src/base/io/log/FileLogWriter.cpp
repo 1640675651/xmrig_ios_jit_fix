@@ -18,6 +18,7 @@
 
 
 #include "base/io/log/FileLogWriter.h"
+#include "base/tools/Handle.h"
 #include "base/io/Env.h"
 
 
@@ -52,7 +53,7 @@ xmrig::FileLogWriter::FileLogWriter(const char* fileName)
 
 xmrig::FileLogWriter::~FileLogWriter()
 {
-    uv_close(reinterpret_cast<uv_handle_t*>(&m_flushAsync), nullptr);
+    Handle::close(m_flushAsync); // libuv still uses the handle after this object is gone
 
     uv_mutex_destroy(&m_buffersLock);
 }
@@ -61,8 +62,9 @@ void xmrig::FileLogWriter::init()
 {
     uv_mutex_init(&m_buffersLock);
 
-    uv_async_init(uv_default_loop(), &m_flushAsync, on_flush);
-    m_flushAsync.data = this;
+    m_flushAsync = new uv_async_t;
+    uv_async_init(uv_default_loop(), m_flushAsync, on_flush);
+    m_flushAsync->data = this;
 }
 
 bool xmrig::FileLogWriter::open(const char *fileName)
@@ -105,7 +107,7 @@ bool xmrig::FileLogWriter::write(const char *data, size_t size)
     uv_mutex_lock(&m_buffersLock);
 
     m_buffers.emplace_back(buf);
-    uv_async_send(&m_flushAsync);
+    uv_async_send(m_flushAsync);
 
     uv_mutex_unlock(&m_buffersLock);
 
@@ -128,7 +130,7 @@ bool xmrig::FileLogWriter::writeLine(const char *data, size_t size)
     uv_mutex_lock(&m_buffersLock);
 
     m_buffers.emplace_back(buf);
-    uv_async_send(&m_flushAsync);
+    uv_async_send(m_flushAsync);
 
     uv_mutex_unlock(&m_buffersLock);
 

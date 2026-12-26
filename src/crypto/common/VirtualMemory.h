@@ -82,6 +82,7 @@ private:
         FLAG_1GB_PAGES,
         FLAG_LOCK,
         FLAG_EXTERNAL,
+        FLAG_FILE_BACKED,
         FLAG_MAX
     };
 

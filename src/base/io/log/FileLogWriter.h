@@ -57,7 +57,7 @@ private:
     uv_mutex_t m_buffersLock;
     std::vector<uv_buf_t> m_buffers;
 
-    uv_async_t m_flushAsync;
+    uv_async_t *m_flushAsync = nullptr;
 
     void init();
 

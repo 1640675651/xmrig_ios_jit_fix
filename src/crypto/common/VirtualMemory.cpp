@@ -96,6 +96,9 @@ xmrig::VirtualMemory::~VirtualMemory()
     else if (isHugePages() || isOneGbPages()) {
         freeLargePagesMemory();
     }
+    else if (m_flags.test(FLAG_FILE_BACKED)) {
+        freeLargePagesMemory(m_scratchpad, m_size); // munmap, this memory is not from malloc
+    }
     else {
         _mm_free(m_scratchpad);
     }
