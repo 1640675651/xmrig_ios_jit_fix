@@ -1,8 +1,10 @@
+# once, for TLS: (cd scripts && ./build.openssl3.ios.sh)
+
 cmake .. -G Xcode\
   -DPLATFORM=OS64\
   -DCMAKE_TOOLCHAIN_FILE=cmake/ios.toolchain.cmake\
   -DWITH_HWLOC=false\
-  -DWITH_TLS=false\
+  -DWITH_TLS=true\
   -DWITH_OPENCL=false\
   -DXMRIG_DEPS=scripts/deps
 
