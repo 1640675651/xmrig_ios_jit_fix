@@ -347,6 +347,10 @@ bool xmrig::VirtualMemory::allocateFileBackedMemory() {
         return false;
     }
 
+    // Without a name, the file is gone as soon as it is unmapped (also when the app gets killed), and iOS
+    // has no reason to write it to disk unless memory runs short.
+    unlink(path.c_str());
+
     // 2. CRITICAL STEP: Stretch the file to the desired size
     // If you skip this, writing to the memory later will cause SIGBUS.
     if (ftruncate(fd, m_size) == -1) {

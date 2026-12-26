@@ -49,7 +49,7 @@ class RxCache
 public:
     XMRIG_DISABLE_COPY_MOVE_DEFAULT(RxCache)
 
-    RxCache(bool hugePages, uint32_t nodeId);
+    RxCache(bool hugePages, uint32_t nodeId, size_t pending = 0);
     RxCache(uint8_t *memory);
     ~RxCache();
 

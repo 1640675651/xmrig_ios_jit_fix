@@ -65,7 +65,7 @@ xmrig::RxDataset::RxDataset(bool hugePages, bool oneGbPages, bool cache, RxConfi
     }
 
     if (cache) {
-        m_cache = new RxCache(hugePages, node);
+        m_cache = new RxCache(hugePages, node, m_dataset ? maxSize() : 0);
     }
 }
 
